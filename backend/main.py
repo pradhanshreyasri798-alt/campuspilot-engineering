@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 import jwt
-from fastapi import Depends, FastAPI, File, HTTPException, UploadFile, status
+from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from passlib.context import CryptContext
@@ -429,7 +429,10 @@ async def read_upload(file: UploadFile, suffix: str) -> bytes:
 
 
 @app.post("/api/upload/pdf")
-async def upload_pdf(file: UploadFile = File(...), _: User = None) -> dict[str, Any]:
+async def upload_pdf(
+    file: Annotated[UploadFile, File()],
+    user: User,
+) -> dict[str, Any]:
     data = await read_upload(file, ".pdf")
     try:
         reader = PdfReader(io.BytesIO(data))
@@ -440,7 +443,10 @@ async def upload_pdf(file: UploadFile = File(...), _: User = None) -> dict[str, 
 
 
 @app.post("/api/upload/csv")
-async def upload_csv(file: UploadFile = File(...), _: User = None) -> dict[str, Any]:
+async def upload_csv(
+    file: Annotated[UploadFile, File()],
+    user: User,
+) -> dict[str, Any]:
     data = await read_upload(file, ".csv")
     try:
         text = data.decode("utf-8-sig")
